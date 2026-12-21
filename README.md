@@ -4,7 +4,7 @@ A local support chatbot grounded in OptiSigns help articles. Zendesk → Python 
 
 ## Setup
 
-Use Python 3.12, Node.js 22.12+ with npm, and Docker for container runs. The frontend browser tests use a local Chrome/Chromium installation. Copy root `.env.sample` to `.env`. Set `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_FILE_SEARCH_STORE` from your existing Gemini configuration. Keep `GEMINI_LIVE_ENABLED=0` for offline-provider testing and enable it deliberately for live chat. Express uses `PORT=3000` by default. The optional frontend `VITE_API_BASE_URL` is a public backend origin.
+Use Python 3.12, Node.js 22.12+ with npm, and Docker for container runs. The frontend browser tests use a local Chrome/Chromium installation. Copy root `.env.sample` to `.env`. Set `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_FILE_SEARCH_STORE` from your existing Gemini configuration. Keep `GEMINI_LIVE_ENABLED=0` for offline-provider testing and enable it deliberately for live chat. For standalone development, copy each app's env sample and set the frontend's public API base to the local backend URL ending in `/api`.
 
 Create and activate a virtual environment with `python -m venv pipeline/.venv`, then install dependencies from the repository root.
 
@@ -24,16 +24,17 @@ Start the servers in separate terminals using `npm --prefix backend start` and `
 Gemini indexing uses 500-token chunks with 100-token overlap. The original 31 documents were indexed. Their chunk count is [estimated at 203–329](reports/step-07-chunking.md).
 
 ```sh
-docker build -t doc-sync-pipeline:local .
-docker run --rm --mount "type=bind,source=./pipeline/.gemini-upload,target=/app/pipeline/.gemini-upload,readonly" --mount "type=bind,source=./pipeline/logs,target=/app/pipeline/logs" doc-sync-pipeline:local --dry-run
+docker compose --env-file .env.sample --profile jobs build
+docker compose --env-file .env.sample up -d backend frontend
+docker compose --env-file .env.sample run --rm pipeline
 python -m pytest -q
 npm --prefix backend test
 npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-Create the bind-mount directories first. For an approved live container run, mount root `.env` read-only and allow writes to the state mount. Runtime data and credentials are excluded from the image.
+Compose starts static Caddy on port 8081 and Express on 5001, both bound to loopback. The bundle defaults to `/api` at build time. Route that path to Express using the host reverse proxy. Back up and migrate pipeline state into its named volume before live sync.
 
-[Live UI screenshot](screenshots/docsync-fullstack-live.png) · [Local pipeline audit](reports/step-15-final-review.md)  
+[Live UI screenshot](screenshots/01-chatbot-citation.png) · [Local pipeline audit](reports/step-15-final-review.md)  
 Hosted app, public daily-job logs, and AI Studio screenshot pending.
 

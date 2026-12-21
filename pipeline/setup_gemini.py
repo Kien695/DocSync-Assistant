@@ -11,7 +11,6 @@ from httpx2 import RequestError
 
 ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
 API_VERSION = "v1beta"
-DEFAULT_MODEL = "gemini-3.1-flash-lite"
 STORE_DISPLAY_NAME = "doc-sync-knowledge-base"
 STORE_ENV_VAR = "GEMINI_FILE_SEARCH_STORE"
 logger = logging.getLogger(__name__)
@@ -65,7 +64,10 @@ def main() -> int:
         logger.error("Set GEMINI_API_KEY in the root .env or environment before running setup.")
         return 1
 
-    model = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
+    model = os.getenv("GEMINI_MODEL", "").strip()
+    if not model:
+        logger.error("Set GEMINI_MODEL in the root .env or environment before running setup.")
+        return 1
     configured_name = os.getenv(STORE_ENV_VAR, "").strip()
     operation = "retrieve model metadata"
     try:

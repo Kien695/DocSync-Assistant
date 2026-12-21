@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
@@ -9,7 +10,7 @@ import { createApp } from "../../backend/src/app.js";
 import { createGeminiService } from "../../backend/src/services/gemini.js";
 
 const frontend = fileURLToPath(new URL("../", import.meta.url));
-const origin = "http://127.0.0.1:5173";
+let origin;
 const store = "fileSearchStores/integration-fixture";
 const serverKey = "fixture-server-secret";
 const nativeFetch = globalThis.fetch;
@@ -60,16 +61,19 @@ before(async () => {
     store, apiKey: serverKey, liveEnabled: true, model: "gemini-3.1-flash-lite",
     systemPrompt: "Integration fixture prompt",
   });
-  backend = createApp({ geminiService, logger: { error() {} } }).listen(0, "127.0.0.1");
+  let app;
+  backend = createHttpServer((req, res) => app(req, res)).listen(0, "127.0.0.1");
   await once(backend, "listening");
   backendOrigin = `http://127.0.0.1:${backend.address().port}`;
   vite = await createServer({
     root: frontend,
     mode: "development",
-    server: { host: "127.0.0.1", port: 5173, strictPort: true },
-    define: { "import.meta.env.VITE_API_BASE_URL": JSON.stringify(backendOrigin) },
+    server: { host: "127.0.0.1", port: 0 },
+    define: { "import.meta.env.VITE_API_BASE_URL": JSON.stringify(backendOrigin + "/api") },
   });
   await vite.listen();
+  origin = `http://127.0.0.1:${vite.httpServer.address().port}`;
+  app = createApp({ geminiService, allowedOrigins: [origin], logger: { error() {} } });
   browser = await chromium.launch({ executablePath });
 });
 

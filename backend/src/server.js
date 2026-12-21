@@ -4,9 +4,12 @@ import { createGeminiService } from "./services/gemini.js";
 
 try {
   const settings = readSettings();
-  const app = createApp({ geminiService: createGeminiService(settings) });
-  const server = app.listen(settings.port, "127.0.0.1", () => {
-    console.info(`Backend listening on http://127.0.0.1:${settings.port} (Gemini live: ${settings.liveEnabled})`);
+  const app = createApp({
+    geminiService: createGeminiService(settings),
+    allowedOrigins: settings.allowedOrigins,
+  });
+  const server = app.listen(settings.port, settings.host, () => {
+    console.info(`Backend listening on http://${settings.host}:${settings.port} (Gemini live: ${settings.liveEnabled})`);
   });
   server.on("error", () => {
     console.error("Could not start the backend listener.");

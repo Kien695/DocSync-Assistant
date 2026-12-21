@@ -12,10 +12,10 @@ from google.genai import errors, types
 from httpx2 import RequestError
 
 if __package__:
-    from .setup_gemini import API_VERSION, DEFAULT_MODEL, ENV_PATH, STORE_ENV_VAR
+    from .setup_gemini import API_VERSION, ENV_PATH, STORE_ENV_VAR
     from .state_manager import ARTICLES_DIR, SYNC_STATE_PATH, UPLOAD_MAPPING_PATH, load_state
 else:
-    from setup_gemini import API_VERSION, DEFAULT_MODEL, ENV_PATH, STORE_ENV_VAR
+    from setup_gemini import API_VERSION, ENV_PATH, STORE_ENV_VAR
     from state_manager import ARTICLES_DIR, SYNC_STATE_PATH, UPLOAD_MAPPING_PATH, load_state
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -199,11 +199,13 @@ def main() -> int:
         load_dotenv(ENV_PATH, interpolate=False)
         key = os.getenv("GEMINI_API_KEY", "").strip()
         store = os.getenv(STORE_ENV_VAR, "").strip()
-        model = os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_MODEL
-        if not key or not store:
-            raise ValueError("Missing Gemini key or store configuration.")
-        if model != DEFAULT_MODEL:
-            raise ValueError("The generation budget is estimated only for the approved Flash-Lite model.")
+        model = os.getenv("GEMINI_MODEL", "").strip()
+        if not key or not store or not model:
+            raise ValueError("Missing Gemini key, store or model configuration.")
+        if args.run:
+            evidence = json.loads(REPORT.read_text(encoding="utf-8"))
+            if evidence.get("model") != model or evidence.get("store") != store:
+                raise ValueError("Configured model and store must match the saved budget evidence.")
         sources = load_sources(store)
         prompt = (ROOT / "prompts/system_prompt.txt").read_text(encoding="utf-8")
         logger.info(

@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!Caddyfile
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!src/
+!src/**
+!public/
+!public/**
+**/.env
+**/.env.*
+**/node_modules/

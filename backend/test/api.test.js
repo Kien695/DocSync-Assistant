@@ -9,7 +9,7 @@ const settings = { store, model: "gemini-3.1-flash-lite", systemPrompt: "Shared 
 const source = { title: "Mock source", url: "https://support.optisigns.com/hc/en-us/articles/12-Mock-source" };
 
 async function serve(t, options) {
-  const server = createApp(options).listen(0, "127.0.0.1");
+  const server = createApp({ ...options, allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"] }).listen(0, "127.0.0.1");
   t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
   await once(server, "listening");
   return `http://127.0.0.1:${server.address().port}`;
