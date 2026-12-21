@@ -1,0 +1,19 @@
+# Only the Dockerfile and Python pipeline source are sent to Docker.
+**
+!Dockerfile
+!pipeline/
+!pipeline/*.py
+!pipeline/requirements.txt
+!pipeline/requirements-dev.txt
+!pipeline/tests/
+pipeline/tests/**
+!pipeline/tests/*.py
+
+# Exclude private and generated files even if more source paths are added above.
+**/.env
+**/.env.*
+**/.venv
+**/__pycache__
+pipeline/.gemini-upload
+pipeline/articles
+pipeline/logs

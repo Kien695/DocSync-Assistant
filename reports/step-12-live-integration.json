@@ -1,0 +1,51 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+  "question": "How do I add a YouTube video?",
+  "maxOutputTokens": 384,
+  "budgetUsd": 0.005,
+  "preflightEstimateUsd": 0.002576,
+  "upstreamRequests": 1,
+  "blockedNetworkAttempts": 0,
+  "health": {
+    "status": 200,
+    "response": {
+      "success": true,
+      "data": {
+        "status": "ok"
+      }
+    }
+  },
+  "chat": {
+    "status": 504,
+    "elapsedMs": 19682,
+    "response": {
+      "success": false,
+      "error": {
+        "code": "GEMINI_TIMEOUT",
+        "message": "Gemini did not respond in time."
+      }
+    }
+  },
+  "requestVerified": {
+    "apiPath": "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+    "fileSearchStore": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+    "fileSearchTopK": 6,
+    "sharedSystemPromptExactMatch": true
+  },
+  "gemini": {
+    "status": 504,
+    "elapsedMs": 19648
+  },
+  "validation": {
+    "passed": false,
+    "errorType": "AssertionError"
+  },
+  "integrity": {
+    "uploadMappingUnchanged": true,
+    "syncStateUnchanged": true,
+    "knownMappedDocuments": 32,
+    "documentMutationRequests": 0,
+    "inventoryRelisted": false
+  }
+}

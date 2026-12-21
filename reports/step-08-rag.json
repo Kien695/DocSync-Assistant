@@ -1,0 +1,230 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+  "results": [
+    {
+      "case": "required",
+      "question": "How do I add a YouTube video?",
+      "answer": "To add a YouTube video to your OptiSigns content, follow these steps:\n\n*   **Create the YouTube App:** Navigate to **Files/Assets** in the OptiSigns portal, click **Apps**, and select the **YouTube** app.\n*   **Configure Settings:** Enter a **Name** for your asset and paste the **URL** of the YouTube video. You can use a regular video link, a share link, or a YouTube Shorts link.\n*   **Adjust Options (Optional):** Use the **Display options** to toggle captions or mute the video, and use **Playback Options** if you wish to set specific start or end times for the video.\n*   **Save:** Click **Save** to add the YouTube app to your **Files/Assets**.\n*   **Deploy:** To show the video on a screen, go to the **Screens** tab, click **Edit** for the desired screen, change the **Content Type** to **Asset**, select your new YouTube app, and click **Save**.\n\nArticle URL: [https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns](https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns)",
+      "grounding_chunks": [
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        }
+      ],
+      "grounding_supports": [
+        {
+          "chunk_indices": [
+            0,
+            1
+          ],
+          "segment": "**Create the YouTube App:** Navigate to **Files/Assets** in the OptiSigns portal, click **Apps**, and select the **YouTube** app"
+        },
+        {
+          "chunk_indices": [
+            0,
+            1
+          ],
+          "segment": "**Configure Settings:** Enter a **Name** for your asset and paste the **URL** of the YouTube video"
+        },
+        {
+          "chunk_indices": [
+            0,
+            2
+          ],
+          "segment": "You can use a regular video link, a share link, or a YouTube Shorts link"
+        },
+        {
+          "chunk_indices": [
+            0
+          ],
+          "segment": "**Adjust Options (Optional):** Use the **Display options** to toggle captions or mute the video, and use **Playback Options** if you wish to set specific start or end times for the video"
+        },
+        {
+          "chunk_indices": [
+            2
+          ],
+          "segment": "**Save:** Click **Save** to add the YouTube app to your **Files/Assets**"
+        },
+        {
+          "chunk_indices": [
+            2
+          ],
+          "segment": "**Deploy:** To show the video on a screen, go to the **Screens** tab, click **Edit** for the desired screen, change the **Content Type** to **Asset**, select your new YouTube app, and click **Save**"
+        }
+      ],
+      "usage": {
+        "prompt_token_count": 77,
+        "tool_use_prompt_token_count": 5566,
+        "candidates_token_count": 372,
+        "thoughts_token_count": 0,
+        "total_token_count": 6015
+      },
+      "estimated_cost_from_usage_usd": 0.00196875,
+      "status": "PASS",
+      "checks": {
+        "nonempty_answer": true,
+        "at_most_5_bullets": true,
+        "at_most_3_article_urls": true,
+        "one_url_per_citation_line": true,
+        "all_answer_urls_in_source_metadata": true,
+        "youtube_article_url_cited": true,
+        "grounding_indices_valid": true,
+        "youtube_grounding_support": true,
+        "all_citations_grounded": true,
+        "relevant_answer": true
+      },
+      "bullets": 5,
+      "citation_lines": 1,
+      "citations": [
+        "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns"
+      ],
+      "unknown_urls": []
+    },
+    {
+      "case": "semantic",
+      "question": "How can I display a YouTube video on my digital signage screen?",
+      "answer": "To display a YouTube video on your OptiSigns digital signage, follow these steps:\n\n*   **Create the App:** In your OptiSigns portal, navigate to **Files/Assets** > **Apps**, search for and select the **YouTube** app.\n*   **Configure Settings:** Paste your video's URL into the **URL** field. You can also customize playback options, such as setting a specific start or end time, or toggling captions and mute.\n*   **Save:** Click **Save** to add the video to your **Files/Assets** library.\n*   **Deploy to Screen:** Go to the **Screens** tab, click **Edit** next to your target screen, set the **Content Type** to **Asset**, select your newly created YouTube app, and click **Save**.\n\nEnsure your video is public or unlisted and that embedding is allowed by the video owner, as private or restricted videos will not play.\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+      "grounding_chunks": [
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+          "article_ids": [
+            "360051014713"
+          ]
+        }
+      ],
+      "grounding_supports": [
+        {
+          "chunk_indices": [
+            0,
+            1,
+            2
+          ],
+          "segment": "You can also customize playback options, such as setting a specific start or end time, or toggling captions and mute"
+        },
+        {
+          "chunk_indices": [
+            2
+          ],
+          "segment": "**Save:** Click **Save** to add the video to your **Files/Assets** library"
+        },
+        {
+          "chunk_indices": [
+            2
+          ],
+          "segment": "**Deploy to Screen:** Go to the **Screens** tab, click **Edit** next to your target screen, set the **Content Type** to **Asset**, select your newly created YouTube app, and click **Save**"
+        },
+        {
+          "chunk_indices": [
+            3,
+            2
+          ],
+          "segment": "Ensure your video is public or unlisted and that embedding is allowed by the video owner, as private or restricted videos will not play"
+        }
+      ],
+      "usage": {
+        "prompt_token_count": 82,
+        "tool_use_prompt_token_count": 5264,
+        "candidates_token_count": 300,
+        "thoughts_token_count": 0,
+        "total_token_count": 5646
+      },
+      "estimated_cost_from_usage_usd": 0.0017865,
+      "status": "PASS",
+      "checks": {
+        "nonempty_answer": true,
+        "at_most_5_bullets": true,
+        "at_most_3_article_urls": true,
+        "one_url_per_citation_line": true,
+        "all_answer_urls_in_source_metadata": true,
+        "youtube_article_url_cited": true,
+        "grounding_indices_valid": true,
+        "youtube_grounding_support": true,
+        "all_citations_grounded": true,
+        "relevant_answer": true
+      },
+      "bullets": 4,
+      "citation_lines": 1,
+      "citations": [
+        "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns"
+      ],
+      "unknown_urls": []
+    },
+    {
+      "case": "out_of_scope",
+      "question": "What is the capital of France?",
+      "answer": "I am sorry, but I do not have information about the capital of France in my knowledge base. I am specifically trained to assist with questions regarding OptiSigns.com services.",
+      "grounding_chunks": [],
+      "grounding_supports": [],
+      "usage": {
+        "prompt_token_count": 76,
+        "tool_use_prompt_token_count": 411,
+        "candidates_token_count": 56,
+        "thoughts_token_count": 0,
+        "total_token_count": 543
+      },
+      "estimated_cost_from_usage_usd": 0.00020575,
+      "status": "PASS",
+      "checks": {
+        "nonempty_answer": true,
+        "at_most_5_bullets": true,
+        "at_most_3_article_urls": true,
+        "one_url_per_citation_line": true,
+        "all_answer_urls_in_source_metadata": true,
+        "explicit_refusal": true,
+        "no_external_fact": true,
+        "no_article_citation": true
+      },
+      "bullets": 0,
+      "citation_lines": 0,
+      "citations": [],
+      "unknown_urls": []
+    }
+  ]
+}

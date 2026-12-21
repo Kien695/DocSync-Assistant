@@ -1,0 +1,23 @@
+# Local environments and secrets
+.venv/
+.env
+.env.*
+!.env.sample
+pipeline/.gemini-upload/
+pipeline/logs/
+
+# Python caches and coverage
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node dependencies and build output
+node_modules/
+.vite/
+dist/
+build/
+
+# Local assignment brief
+/OptiSigns_-_Fullstack_Intern_Take-Home_Test.pdf

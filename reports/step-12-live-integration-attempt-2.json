@@ -1,0 +1,138 @@
+{
+  "attempt": 2,
+  "model": "gemini-3.1-flash-lite",
+  "store": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+  "question": "How do I add a YouTube video?",
+  "maxOutputTokens": 384,
+  "sdkTimeoutMs": 45000,
+  "httpTestClientTimeoutMs": 60000,
+  "upstreamRequests": 1,
+  "blockedNetworkAttempts": 0,
+  "health": {
+    "status": 200,
+    "response": {
+      "success": true,
+      "data": {
+        "status": "ok"
+      }
+    }
+  },
+  "requestVerified": {
+    "apiPath": "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+    "serverTimeoutHeaderSeconds": 45,
+    "systemPromptExactMatch": true,
+    "fileSearchStore": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg",
+    "topK": 6
+  },
+  "gemini": {
+    "status": 200,
+    "elapsedMs": 4049,
+    "usage": {
+      "promptTokens": 77,
+      "toolPromptTokens": 5566,
+      "candidateTokens": 312,
+      "thoughtTokens": 0,
+      "inputTokens": 5643,
+      "outputTokens": 312,
+      "totalTokens": 5955,
+      "estimatedUsd": 0.00187875
+    },
+    "grounding": {
+      "chunks": [
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "fileSearchStore": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg"
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "fileSearchStore": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg"
+        },
+        {
+          "title": "article-360051014713.md",
+          "uri": null,
+          "fileSearchStore": "fileSearchStores/docsyncknowledgebase-yyqqkr2hoymg"
+        }
+      ],
+      "supports": [
+        {
+          "chunkIndices": [
+            0,
+            1
+          ],
+          "segment": "**Navigate to Apps:** In your OptiSigns portal, go to **Files/Assets** and select **Apps**"
+        },
+        {
+          "chunkIndices": [
+            0,
+            1
+          ],
+          "segment": "**Select YouTube:** Search for \"YouTube\" and select the **YouTube** app"
+        },
+        {
+          "chunkIndices": [
+            0,
+            1
+          ],
+          "segment": "**Enter Details:** Provide a **Name** for the asset and paste the **URL** of the YouTube video (regular, share, or Shorts links are accepted)"
+        },
+        {
+          "chunkIndices": [
+            0,
+            2
+          ],
+          "segment": "**Configure Options:** Use the **Display Options** (Caption, Mute) and **Playback Options** (Start At, End At) to customize how the video plays, then click **Save**"
+        },
+        {
+          "chunkIndices": [
+            2
+          ],
+          "segment": "**Deploy:** To show the video, go to the **Screens** tab, click **Edit** on your desired screen, set the Content Type to **Asset**, select your new YouTube app, and save"
+        },
+        {
+          "chunkIndices": [
+            1
+          ],
+          "segment": "For more detailed information, please refer to the full article: [How to Use YouTube with OptiSigns]([redacted URL]"
+        }
+      ]
+    }
+  },
+  "chat": {
+    "status": 200,
+    "elapsedMs": 4094,
+    "response": {
+      "success": true,
+      "data": {
+        "answer": "To add a YouTube video to your OptiSigns account, follow these steps:\n\n*   **Navigate to Apps:** In your OptiSigns portal, go to **Files/Assets** and select **Apps**.\n*   **Select YouTube:** Search for \"YouTube\" and select the **YouTube** app.\n*   **Enter Details:** Provide a **Name** for the asset and paste the **URL** of the YouTube video (regular, share, or Shorts links are accepted).\n*   **Configure Options:** Use the **Display Options** (Caption, Mute) and **Playback Options** (Start At, End At) to customize how the video plays, then click **Save**.\n*   **Deploy:** To show the video, go to the **Screens** tab, click **Edit** on your desired screen, set the Content Type to **Asset**, select your new YouTube app, and save.\n\nFor more detailed information, please refer to the full article: How to Use YouTube with OptiSigns.\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+        "citations": [
+          {
+            "title": "How to Use YouTube with OptiSigns",
+            "url": "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns"
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "passed": true,
+    "checks": {
+      "backendHttp200": true,
+      "upstreamHttp200": true,
+      "oneRequest": true,
+      "responseContract": true,
+      "sourceCitation": true,
+      "articleUrlInAnswer": true,
+      "trackedGrounding": true,
+      "tokenUsageAvailable": true
+    }
+  },
+  "integrity": {
+    "firstReportUnchanged": true,
+    "uploadMappingUnchanged": true,
+    "syncStateUnchanged": true,
+    "knownMappedDocuments": 32,
+    "documentMutationRequests": 0
+  }
+}
