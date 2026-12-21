@@ -36,6 +36,16 @@ class IndexingFailed(UploadError):
     """Gemini explicitly reported an indexing failure."""
 
 
+def _stop_if_transfer_is_ambiguous(response) -> None:
+    command = response.request.headers.get("X-Goog-Upload-Command", "")
+    if "finalize" in command and not response.headers.get("X-Goog-Upload-Status"):
+        # The SDK resends the final transfer if this status header is absent.
+        if response.is_error:
+            response.read()
+            errors.APIError.raise_for_response(response)
+        raise UploadError("Transfer outcome is ambiguous. Reconcile the journal without repeating it.")
+
+
 def local_articles() -> dict[str, Path]:
     articles = {}
     for path in sorted(ARTICLES_DIR.glob("*.md")):
@@ -162,7 +172,46 @@ def _wait_for_indexing(client, store: str, operation, *, require_active: bool = 
 
 
 def _list_documents(client, store: str) -> list:
-    return _read(lambda: list(client.file_search_stores.documents.list(parent=store)))
+    pager = _read(lambda: client.file_search_stores.documents.list(parent=store))
+    documents = []
+    seen_tokens = set()
+    seen_names = set()
+    while True:
+        for document in pager.page:
+            name = _document_name(document.name, store)
+            if name in seen_names:
+                raise UploadError("Document inventory repeated a resource name.")
+            seen_names.add(name)
+            documents.append(document)
+        token = pager.config.get("page_token")
+        if not token:
+            return documents
+        if token in seen_tokens:
+            raise UploadError("Document inventory repeated a page token.")
+        seen_tokens.add(token)
+        _read(pager.next_page)
+
+
+def _article_matches(client, store: str, article_id: str) -> list[dict]:
+    legacy_name = f"article-{article_id}.md"
+    version_name = re.compile(rf"article-{re.escape(article_id)}-[0-9a-fA-F]{{64}}\.md")
+    matches = []
+    for document in _list_documents(client, store):
+        reasons = []
+        if any(item.key == "article_id" and item.string_value == article_id for item in document.custom_metadata or []):
+            reasons.append("article_id_metadata")
+        if document.display_name == legacy_name:
+            reasons.append("legacy_filename")
+        if version_name.fullmatch(document.display_name or ""):
+            reasons.append("versioned_filename")
+        if reasons:
+            matches.append({
+                "document_id": document.name,
+                "display_name": document.display_name,
+                "state": document.state,
+                "reasons": reasons,
+            })
+    return matches
 
 
 def upload_articles(client, store: str, articles: dict[str, Path]) -> None:
@@ -263,11 +312,17 @@ def upload_articles(client, store: str, articles: dict[str, Path]) -> None:
         logger.info("Actual indexed chunk count is not exposed by this API response.")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Inspect or explicitly upload local Markdown to the configured store.")
     parser.add_argument("--upload", action="store_true", help="Allow upload and indexing, which may incur charges.")
     parser.add_argument("--article-id", help="Select one article, useful for a pilot upload.")
-    args = parser.parse_args()
+    parser.add_argument("--preflight-article-id", help="Check one Article ID against the Store without uploading.")
+    args = parser.parse_args(argv)
+    if args.preflight_article_id is not None:
+        if args.upload or args.article_id is not None:
+            parser.error("--preflight-article-id cannot be combined with --upload or --article-id.")
+        if not re.fullmatch(r"[1-9][0-9]*", args.preflight_article_id):
+            parser.error("--preflight-article-id requires one positive Article ID.")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     for name in ("google.genai", "httpx2", "httpcore2"):
         logging.getLogger(name).setLevel(logging.CRITICAL)
@@ -278,8 +333,9 @@ def main() -> int:
         store = os.getenv(STORE_ENV_VAR, "").strip()
         if not key or not re.fullmatch(r"fileSearchStores/[a-z0-9-]+", store):
             raise UploadError("Set GEMINI_API_KEY and the existing GEMINI_FILE_SEARCH_STORE in the environment.")
-        articles = local_articles()
-        logger.info("Total local Markdown files: %d.", len(articles))
+        articles = None if args.preflight_article_id else local_articles()
+        if articles is not None:
+            logger.info("Total local Markdown files: %d.", len(articles))
         if args.article_id:
             if args.article_id not in articles:
                 raise UploadError("The requested article ID has no valid local Markdown file.")
@@ -291,9 +347,19 @@ def main() -> int:
             http_options=types.HttpOptions(
                 api_version=API_VERSION, timeout=30_000,
                 retry_options=types.HttpRetryOptions(attempts=1),
+                client_args={"event_hooks": {"response": [_stop_if_transfer_is_ambiguous]}},
             ),
         ) as client:
-            _read(lambda: client.file_search_stores.get(name=store))
+            remote_store = _read(lambda: client.file_search_stores.get(name=store))
+            if args.preflight_article_id:
+                if remote_store.name != store:
+                    raise UploadError("Gemini did not confirm the configured store.")
+                matches = _article_matches(client, store, args.preflight_article_id)
+                print(json.dumps({
+                    "store": store, "article_id": args.preflight_article_id,
+                    "status": "conflict" if matches else "clear", "matches": matches,
+                }, ensure_ascii=False))
+                return 2 if matches else 0
             if args.upload:
                 upload_articles(client, store, articles)
             else:

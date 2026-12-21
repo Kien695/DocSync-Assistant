@@ -1,4 +1,5 @@
 import argparse
+import json
 import logging
 import os
 import re
@@ -25,7 +26,7 @@ from .delta_sync import pending_record, sync_lock, synchronize
 from .scraper import ScraperError, fetch_article, fetch_articles
 from .setup_gemini import API_VERSION, ENV_PATH, STORE_ENV_VAR, SetupError, _store_name
 from .state_manager import SYNC_STATE_PATH, UPLOAD_MAPPING_PATH, StateError, detect_changes, load_state, save_state
-from .uploader import UploadError, YOUTUBE_ARTICLE_ID
+from .uploader import UploadError, YOUTUBE_ARTICLE_ID, _stop_if_transfer_is_ambiguous
 
 
 LOG_DIR = Path(__file__).resolve().parent / "logs"
@@ -121,50 +122,64 @@ def _sync_batch(dry_run: bool, counts: dict) -> None:
             for change in changes.values():
                 counts[change["status"]] += 1
             pending_id = pending["article_id"] if pending else None
+            scoped_changes = (
+                {article_id: changes[article_id] for article_id in scope.article_ids}
+                if scope.article_ids else changes
+            )
             if scope.automatic:
                 targets, queue, counts["deferred"] = _automatic_plan(changes, state, pending, scope.mutation_limit)
                 mutating_ids = set(targets)
                 if pending:
                     mutating_ids.add(pending_id)
             else:
-                targets = {article_id: changes[article_id] for article_id in scope.article_ids}
-                mutating_ids = {
-                    article_id for article_id, change in targets.items()
-                    if change["status"] in ("NEW", "UPDATED")
+                targets = {
+                    article_id: scoped_changes[article_id] for article_id in scope.article_ids
+                    if scoped_changes[article_id]["status"] in ("NEW", "UPDATED")
                 }
-                if pending_id in targets:
+                mutating_ids = set(targets)
+                if pending_id in scope.article_ids:
                     mutating_ids.add(pending_id)
             counts["eligible_writes"] = len(mutating_ids)
-            logger.info(
-                "Plan: upload_new=%d replace_updated=%d skip_unchanged=%d baseline_required=%d pending=%d.",
-                counts["NEW"], counts["UPDATED"], counts["UNCHANGED"],
-                counts["BASELINE_REQUIRED"], counts["pending"],
-            )
-            baseline_unverified = any(
-                change["status"] == "BASELINE_REQUIRED" for change in (targets if targets else changes).values()
-            )
             blocker = None
-            if pending_id is not None and pending_id not in targets and not scope.automatic:
+            if pending and pending.get("retain_previous"):
+                blocker = "Pending legacy migration requires separate reconciliation."
+            elif pending_id is not None and pending_id not in scope.article_ids and not scope.automatic:
                 blocker = "Pending operation is outside the explicit Article ID list."
-            elif baseline_unverified and not scope.automatic:
-                blocker = "Unverified legacy baseline in the planned scope."
             elif not scope.automatic and not scope.article_ids and (counts["NEW"] or counts["UPDATED"]):
                 blocker = "Discovery runs require explicit Article IDs before any Gemini writes."
             elif len(mutating_ids) > scope.mutation_limit:
                 blocker = "Planned mutating IDs exceed SYNC_MAX_MUTATING_ARTICLES."
+            skip_unchanged = sum(
+                change["status"] == "UNCHANGED" and article_id not in mutating_ids
+                for article_id, change in scoped_changes.items()
+            )
+            logger.info(
+                "Plan status=%s planned_added=%d planned_updated=%d planned_skipped=%d "
+                "baseline_pending=%d planned_resume=%d deferred=%d.",
+                "blocked" if blocker else "ready",
+                sum(key != pending_id and change["status"] == "NEW" for key, change in targets.items()),
+                sum(key != pending_id and change["status"] == "UPDATED" for key, change in targets.items()),
+                skip_unchanged, counts["BASELINE_REQUIRED"], int(pending_id in mutating_ids), counts["deferred"],
+            )
             if dry_run:
+                for article in articles:
+                    article_id = str(article["id"])
+                    if changes[article_id]["status"] == "NEW":
+                        title = " ".join(article["title"].split())
+                        logger.info(
+                            "Dry-run NEW article_id=%s title=%s",
+                            article_id, json.dumps(title, ensure_ascii=False),
+                        )
                 if blocker:
                     logger.info("Live plan blocked: %s", blocker)
                 return
             if blocker:
                 raise StateError(blocker)
-            if scope.automatic:
-                counts["skipped"] = counts["UNCHANGED"]
-                if scope.mutation_limit and queue != state.get("deferred_ids", []):
-                    state["deferred_ids"] = queue
-                    save_state(SYNC_STATE_PATH, state)
+            counts["skipped"] = skip_unchanged
+            if scope.automatic and scope.mutation_limit and queue != state.get("deferred_ids", []):
+                state["deferred_ids"] = queue
+                save_state(SYNC_STATE_PATH, state)
             if not mutating_ids:
-                counts["skipped"] = counts["UNCHANGED"]
                 return
 
             store = _store_name(os.getenv(STORE_ENV_VAR))
@@ -180,6 +195,7 @@ def _sync_batch(dry_run: bool, counts: dict) -> None:
                     http_options=types.HttpOptions(
                         api_version=API_VERSION, timeout=30_000,
                         retry_options=types.HttpRetryOptions(attempts=1),
+                        client_args={"event_hooks": {"response": [_stop_if_transfer_is_ambiguous]}},
                     ),
                 ) as client:
                     synchronize(client, state, SYNC_STATE_PATH, staged, targets, counts)

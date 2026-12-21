@@ -10,6 +10,7 @@ from .state_manager import save_state
 from .uploader import (
     IndexingFailed,
     UploadError,
+    _article_matches,
     _document_name,
     _list_documents,
     _read,
@@ -67,6 +68,8 @@ def pending_record(state: dict) -> dict | None:
             raise UploadError("Invalid pending Gemini operation name.")
     if "retain_previous" in pending and pending["retain_previous"] is not True:
         raise UploadError("Invalid retention policy in the synchronization journal.")
+    if previous and previous["sha256"] is None and not pending.get("retain_previous"):
+        raise UploadError("Journal cannot replace an article without a verified baseline.")
     if stage == "retiring":
         _document_name(pending.get("new_document"), store)
     return pending
@@ -158,8 +161,10 @@ def _finish_pending(client, state: dict, state_path: Path) -> str | None:
 
 def synchronize(client, state: dict, state_path: Path, articles_dir: Path, changes: dict, counts: dict, *, retain_previous: bool = False) -> None:
     store = state["store"]
-    _read(lambda: client.file_search_stores.get(name=store))
     journal = pending_record(state)
+    if journal and journal.get("retain_previous") and not retain_previous:
+        raise UploadError("Pending legacy migration requires separate reconciliation.")
+    _read(lambda: client.file_search_stores.get(name=store))
     completed = _finish_pending(client, state, state_path)
     resumed_id = journal["article_id"] if completed and journal else None
     if completed:
@@ -170,9 +175,12 @@ def synchronize(client, state: dict, state_path: Path, articles_dir: Path, chang
             # Finish the approved in-flight version. Plan newer bytes on the next run.
             continue
         previous = state["articles"].get(article_id, {})
+        baseline_missing = change["status"] == "BASELINE_REQUIRED" or (
+            bool(previous) and previous["sha256"] is None
+        )
+        if baseline_missing and not retain_previous:
+            continue
         if previous.get("sha256") == change["sha256"]:
-            if change["status"] == "UNCHANGED":
-                counts["skipped"] += 1
             continue
         pending = {
             "article_id": article_id,
@@ -183,14 +191,9 @@ def synchronize(client, state: dict, state_path: Path, articles_dir: Path, chang
         if retain_previous:
             pending["retain_previous"] = True
         # Check the remote inventory before starting a new version.
-        documents = _list_documents(client, store)
-        for document in documents:
-            article_match = (
-                article_id in _metadata_values(document, "article_id")
-                or document.display_name == change["file"]
-                or document.display_name == _version_name(pending)
-            )
-            if article_match and document.name not in (pending["old_document"], previous.get("retained_document")):
+        known_documents = {pending["old_document"], previous.get("retained_document")}
+        for match in _article_matches(client, store, article_id):
+            if match["document_id"] not in known_documents:
                 raise UploadError(f"Remote document for article {article_id} requires reconciliation.")
         state["pending"] = pending
         save_state(state_path, state)

@@ -18,7 +18,7 @@ from .setup_gemini import API_VERSION, ENV_PATH, STORE_ENV_VAR, _store_name
 from .state_manager import (
     ARTICLES_DIR, SYNC_STATE_PATH, UPLOAD_MAPPING_PATH, StateError, load_state, markdown_sha256,
 )
-from .uploader import UploadError, _list_documents, _read
+from .uploader import UploadError, _list_documents, _read, _stop_if_transfer_is_ambiguous
 
 
 ARTICLE_ID = "53095698149011"
@@ -108,16 +108,6 @@ def run_pilot(client, store: str, state_path: Path, mapping_path: Path, articles
             ),
             "seconds": round(monotonic() - started, 2),
         }
-
-
-def _stop_if_transfer_is_ambiguous(response) -> None:
-    command = response.request.headers.get("X-Goog-Upload-Command", "")
-    if "finalize" in command and not response.headers.get("X-Goog-Upload-Status"):
-        # The SDK normally repeats this transfer on the same session if status is absent.
-        if response.is_error:
-            response.read()
-            errors.APIError.raise_for_response(response)
-        raise UploadError("Transfer outcome is ambiguous. Reconcile the journal without repeating it.")
 
 
 def main() -> int:

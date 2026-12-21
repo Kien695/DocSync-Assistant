@@ -1,40 +1,31 @@
-# DocSync Assistant
+﻿# DocSync Assistant
 
-A local support chatbot grounded in OptiSigns help articles. Zendesk → Python Markdown and SHA-256 sync → Gemini File Search → Express REST API → React/Tailwind UI.
+Chatbot hỗ trợ OptiSigns trả lời từ tài liệu trợ giúp và trích dẫn URL nguồn. **Kiến trúc:** Zendesk → Python (Markdown, SHA-256) → Gemini File Search → Express API → React/Tailwind.
 
-## Setup
+[Live Demo](https://docsync.kien.cloud)
+[Latest Job Report](https://docsync.kien.cloud/job-logs/latest.json) [Job Logs History](https://docsync.kien.cloud/job-logs/)
 
-Use Python 3.12, Node.js 22.12+ with npm, and Docker for container runs. The frontend browser tests use a local Chrome/Chromium installation. Copy root `.env.sample` to `.env`. Set `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_FILE_SEARCH_STORE` from your existing Gemini configuration. Keep `GEMINI_LIVE_ENABLED=0` for offline-provider testing and enable it deliberately for live chat. For standalone development, copy each app's env sample and set the frontend's public API base to the local backend URL ending in `/api`.
+## Chạy Local
 
-Create and activate a virtual environment with `python -m venv pipeline/.venv`, then install dependencies from the repository root.
+Cần Python 3.12 và Node.js ≥ 22.12. Tạo môi trường ảo, kích hoạt rồi cài dependencies:
 
 ```sh
+python -m venv pipeline/.venv
 python -m pip install -r pipeline/requirements-dev.txt
 npm --prefix backend ci
 npm --prefix frontend ci
-python -m pipeline.main --dry-run
 ```
 
-Start the servers in separate terminals using `npm --prefix backend start` and `npm --prefix frontend run dev`. Open the Vite URL printed in the terminal. Add `-- --mode mock` to the frontend command for a standalone UI demo. Chat history is browser-local.
+Sao chép các file `.env.sample` cần dùng thành `.env` cùng thư mục. Chạy demo độc lập bằng `npm --prefix frontend run dev -- --mode mock`. Để chạy đầy đủ, cấu hình key, model và store ở backend, bật `GEMINI_LIVE_ENABLED=1`, rồi chạy `npm --prefix backend start` và `npm --prefix frontend run dev` ở hai terminal. `python -m pipeline.main --dry-run` lấy bài từ Zendesk và lập kế hoạch đồng bộ.
 
-## Sync and test
+## Gemini File Search và delta
 
-`SYNC_SCRAPE_LIMIT` bounds discovery. Set `SYNC_AUTO_ENABLED=1`, leave `SYNC_ARTICLE_IDS` empty, and set a positive `SYNC_MAX_MUTATING_ARTICLES` to enable automatic writes. The default cap is zero. Run `python -m pipeline.main` for delta sync, or set exact IDs with automatic mode off. Deferred work and pending operations persist in `pipeline/.gemini-upload`. Legacy records awaiting a baseline are skipped in automatic mode.
+Pipeline tải Markdown qua API, chia đoạn **500 token, chồng lấp 100 token**. Lần nạp ban đầu có 31 tệp, với [203–329 chunk ước tính](reports/step-07-chunking.md). Pipeline so SHA-256 trên byte Markdown chuẩn hóa với bản đã đồng bộ. Bài mới hoặc đổi hash đủ điều kiện ghi, bài khớp hash được bỏ qua và bài cũ thiếu hash được ghi riêng là `baseline_pending`.
 
-Gemini indexing uses 500-token chunks with 100-token overlap. The original 31 documents were indexed. Their chunk count is [estimated at 203–329](reports/step-07-chunking.md).
+## Docker và Daily Job
 
-```sh
-docker compose --env-file .env.sample --profile jobs build
-docker compose --env-file .env.sample up -d backend frontend
-docker compose --env-file .env.sample run --rm pipeline
-python -m pytest -q
-npm --prefix backend test
-npm --prefix frontend test
-npm --prefix frontend run build
-```
+Sau khi cấu hình env riêng cho từng service, chạy `docker compose up -d backend frontend`. Reverse proxy chuyển `/api` tới Express và phục vụ giao diện qua Caddy. Xem [hướng dẫn triển khai bind mount và cron](reports/vps-daily-job.md).
 
-Compose starts static Caddy on port 8081 and Express on 5001, both bound to loopback. The bundle defaults to `/api` at build time. Route that path to Express using the host reverse proxy. Back up and migrate pipeline state into its named volume before live sync.
+Cron chạy mỗi ngày lúc **02:15 AM (UTC+7)**. Job hiện chạy **dry-run** với state chỉ đọc để bảo toàn 30 bài thiếu baseline. **Scheduled writes chưa bật.** Báo cáo công khai có `added`, `updated`, `skipped`, `failed` và `baseline_pending`.
 
-[Live UI screenshot](screenshots/01-chatbot-citation.png) · [Local pipeline audit](reports/step-15-final-review.md)  
-Hosted app, public daily-job logs, and AI Studio screenshot pending.
-
+<a href="screenshots/01-chatbot-citation.png"><img src="screenshots/01-chatbot-citation.png" width="310" alt="Chatbot trả lời câu hỏi về YouTube và trích dẫn URL nguồn"></a>

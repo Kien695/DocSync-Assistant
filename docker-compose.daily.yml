@@ -1,0 +1,18 @@
+services:
+  pipeline:
+    build: !reset null
+    pull_policy: never
+    volumes:
+      - type: bind
+        source: ${DOCSYNC_STATE_DIR:?Set the existing DocSync state directory}
+        target: /app/pipeline/.gemini-upload
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${DOCSYNC_LOG_DIR:?Set the existing DocSync container log directory}
+        target: /app/pipeline/logs
+        bind:
+          create_host_path: false
+
+volumes: !reset {}
